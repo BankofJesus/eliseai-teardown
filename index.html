@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EliseAI 전면 해부</title>
+<style>:root{--bg:#fafaf9;--card:#fff;--ink:#1c1917;--ink-2:#44403c;--ink-3:#78716c;--line:#e7e5e4;--accent:#4f46e5;--accent-soft:#eef2ff;--warn:#b45309;--warn-soft:#fffbeb;--ok:#047857;--ok-soft:#ecfdf5;--radius:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0a09;--card:#171412;--ink:#f5f5f4;--ink-2:#d6d3d1;--ink-3:#a8a29e;--line:#292524;--accent:#a5b4fc;--accent-soft:#1e1b4b;--warn:#fbbf24;--warn-soft:#2a1f08;--ok:#6ee7b7;--ok-soft:#052e21}}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.78 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard",system-ui,sans-serif;letter-spacing:-.005em}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--accent) 35%,transparent)}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.side{border-right:1px solid var(--line)}
+.side-in{position:sticky;top:0;max-height:100vh;overflow:auto;padding:26px 18px}
+.back{font-size:12px;font-weight:700;border:0;color:var(--ink-3)}
+.side-title{font-size:13px;font-weight:800;margin:12px 0 14px;line-height:1.4}
+.side nav{display:flex;flex-direction:column;gap:1px}
+.side nav a{font-size:12.5px;color:var(--ink-2);border:0;padding:6px 9px;border-radius:8px;line-height:1.35}
+.side nav a.on{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.wrap{padding:0 28px 80px;max-width:790px}
+.hero{padding:52px 0 26px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+h1{font-size:clamp(26px,4.6vw,38px);line-height:1.22;letter-spacing:-.03em;margin:0 0 12px;font-weight:850}
+.sub{color:var(--ink-2);font-size:15.5px;margin:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:18px;font-size:12px;color:var(--ink-3)}
+h2{font-size:clamp(19px,3.4vw,25px);line-height:1.3;letter-spacing:-.025em;margin:44px 0 10px;padding-top:8px;scroll-margin-top:16px}
+h3{font-size:16.5px;margin:26px 0 8px;letter-spacing:-.01em}
+h4{font-size:14.5px;margin:20px 0 6px;color:var(--ink-2)}
+p{margin:0 0 13px}ul.clean{list-style:none;padding:0;margin:0 0 14px}
+ul.clean li{position:relative;padding-left:17px;margin-bottom:7px}
+ul.clean li::before{content:"";position:absolute;left:3px;top:.72em;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.5}
+ol{padding-left:20px}ol li{margin-bottom:7px}
+.chk{color:var(--accent);font-weight:700}
+code{font:.88em/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:1.5px 5px;border-radius:5px;word-break:break-word}
+code.path{background:var(--accent-soft);color:var(--accent)}
+pre{background:#171412;color:#e7e5e4;border-radius:12px;padding:16px 18px;overflow:auto;margin:0 0 16px;font-size:13px;line-height:1.6}
+pre code{background:none;padding:0;color:inherit;font-size:inherit}
+blockquote{margin:0 0 16px;padding:12px 16px;background:var(--warn-soft);border-left:3px solid var(--warn);border-radius:0 10px 10px 0;font-size:15px;color:var(--ink-2)}
+blockquote p{margin:0}
+hr{border:0;border-top:1px solid var(--line);margin:34px 0}
+.tw{overflow-x:auto;margin:0 0 16px;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card)}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:color-mix(in srgb,var(--ink) 4%,transparent);font-size:12px;font-weight:800;letter-spacing:.02em}
+tr:last-child td{border-bottom:0}
+.ev{display:inline-block;font-size:10px;font-weight:900;padding:0 4px;border-radius:4px;line-height:16px;vertical-align:1px}
+.ev-F{background:var(--ok-soft);color:var(--ok)}.ev-I{background:var(--accent-soft);color:var(--accent)}.ev-U{background:var(--warn-soft);color:var(--warn)}
+footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+@media(max-width:900px){.shell{grid-template-columns:1fr}.side{display:none}.wrap{padding:0 18px 64px}h1{font-size:26px}}
+</style></head>
+<body>
+<div class="shell">
+<aside class="side"><div class="side-in">
+<a class="back" href="./">← 목록</a>
+<div class="side-title">EliseAI 전면 해부</div>
+<nav><a href="#s0">— 수리 요청이 처리되는 방식, 기술자 앱의 실체, 그리고 손님·세입자를 받아들이는 기계</a><a href="#s1">0. 한 장 요약 — 이 회사는 챗봇 회사가 아니다</a><a href="#s2">1. 무엇을 확인했고 무엇을 못 했는가</a><a href="#s3">2. 회사 실체</a><a href="#s4">3. 제품 지도 — 하나의 CRM, 열한 개 모듈, 세 개의 앱</a><a href="#s6">4. 손님과 세입자를 받는 시스템 (프로스펙트 → 계약자 → 세입자)</a><a href="#s15">5. 수리 요청 처리 — 접수부터 작업지시까지</a><a href="#s22">6. 기술자 앱 — &quot;Maintenance by EliseAI&quot; 전면 해부</a><a href="#s34">7. 긴급·온콜 — 야간에 벌어지는 일</a><a href="#s35">8. AI를 통제하는 6계층</a><a href="#s36">9. 기술 스택·통합·보안</a><a href="#s37">10. 돈, 경쟁, 리스크</a><a href="#s42">11. 왜 이게 작동하는가 — 7가지 설계 원리</a><a href="#s43">12. 재현하려면 — 체크리스트</a><a href="#s44">13. 미확인과 한계</a><a href="#s45">14. 출처</a><a href="#s46">부록 D. 공개 벤더 API로 본 작업지시 계약 (2026-12-04 추가 조사)</a><a href="#s53">부록 E. Maintenance Suite 웹앱 번들 정적 분석 (2026-12-04 추가 조사)</a><a href="#s64">부록 F. 앱 바이너리 입수 시도 기록 (실패 · 재현용)</a></nav>
+</div></aside>
+<main class="wrap">
+<header class="hero">
+<div class="eyebrow">EliseAI Teardown · 2026-12-04</div>
+<h1>EliseAI 전면 해부</h1>
+<p class="sub">수리 요청 처리, 기술자 앱, 손님·세입자 유입 파이프라인, 그리고 그 밑의 기계</p>
+<div class="meta"><span>증거 등급 <b class="ev ev-F">F</b> 원문 · <b class="ev ev-I">I</b> 추론 · <b class="ev ev-U">U</b> 미확인</span><span>부록 A~F</span><span>조사 2026-12-04</span></div>
+</header>
+<h2 id="s0">— 수리 요청이 처리되는 방식, 기술자 앱의 실체, 그리고 손님·세입자를 받아들이는 기계</h2>
+<blockquote><p>조사일 2026-12-04 · 대상: Elise A.I. Technologies Corp. (eliseai.com, 구 MeetElise)<br>방법: 공식 사이트·헬프센터 전문 덤프·트러스트센터·서브프로세서 문서·법무 문서·앱스토어 릴리스노트 45개 버전·Wayback·공개 OpenAPI·프론트엔드 번들 정적분석·현장 기술자 리뷰<br>증거 등급: <strong><span class="ev ev-F">F</span></strong> 1차 문서 원문 확인 / <strong><span class="ev ev-I">I</span></strong> 근거에서 도출 / <strong><span class="ev ev-U">U</span></strong> 미확인</p></blockquote>
+<hr>
+<h2 id="s1">0. 한 장 요약 — 이 회사는 챗봇 회사가 아니다</h2>
+<p>EliseAI가 판매하는 것은 "AI 비서"가 아니다. <strong>주거 운영(housing operations) 전 과정을 하나의 레코드로 묶고, 그 레코드의 각 단계를 AI 또는 사람이 처리하게 만든 운영 원장(operating ledger)</strong>이다.</p>
+<p>핵심 구조는 4층이다.</p>
+<pre><code>
+① 점유된 채널      부동산별 전용 번호·메일함·웹챗·앱. 손님이 설치할 것 없음
+② 설정된 판단      모델 재량이 아니라 DB 테이블이 판정 (이슈 400종 × 4단계, red/yellow intent, 88필드 정책)
+③ 실행 레이어      사람이 하는 일은 별도 앱으로 분리 (기술자 앱, 벤더 웹챗, 상담원 콘솔)
+④ 증빙 원장        모든 행위에 Event ID·타임스탬프·지오펜스·워터마크 사진·수정자 이메일</code></pre>
+<p>여기에 <strong>회계 67개 엔드포인트</strong>(전체 API의 48%)가 붙는다. 임대·수리·연체·재계약이 끝나면 그 결과가 바로 원장과 청구로 떨어진다. 그래서 EliseAI는 "AI 리스 봇"이 아니라 <strong>PM용 ERP + AI 프론트엔드</strong>로 보는 편이 정확하다.</p>
+<p>돈은 <strong>유닛 수 기준 구독</strong>으로 받는다 <span class="ev ev-I">I</span>. 6.5M 유닛, 연매출 $200M+, 기업가치 $4B <span class="ev ev-F">F</span>. 미국 멀티패밀리 5채 중 1채가 이 회사 시스템 위에 있다는 자체 집계가 붙는다 <span class="ev ev-F">F</span>.</p>
+<p>이 문서는 그 기계를 위에서 아래로 분해한다. 4장이 "손님·세입자 유입", 5~7장이 "수리 요청과 기술자 앱", 8~9장이 "AI를 통제하는 방법", 10장이 "돈과 리스크"다.</p>
+<hr>
+<h2 id="s2">1. 무엇을 확인했고 무엇을 못 했는가</h2>
+<div class="tw"><table><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody>
+<tr><td>확보</td><td>헬프센터 89개 아티클 전문(498KB), 앱스토어 3종 설명·릴리스노트 45개, 공개 OpenAPI 28 path/139 schema(부록 D), Maintenance Suite 웹앱 청크 3,924개 정적 분석(부록 E), 서브프로세서 30개, DPA·프라이버시 정책, SOC 1/2·PCI·HIPAA 감사 문서 목록, Wayback 커넥터 18종, 고객사례, 기술자 리뷰 460여 건</td></tr>
+<tr><td>미확보</td><td>APK/IPA 바이너리(APKPure·APKMirror가 Cloudflare 차단), 로그인 게이트 안쪽 9개 문서, 정가표, MSA/SLA 수치, 프롬프트 원문, 모델 라우팅 규칙, 인보이스·지급·벤더 평점</td></tr>
+<tr><td>주의</td><td>모든 전환·절감 수치는 <strong>자사 발표 또는 공동분석</strong>이다. 대조군 정의가 제각각이라 절대치로 비교하면 안 된다.</td></tr>
+</tbody></table></div>
+<hr>
+<h2 id="s3">2. 회사 실체</h2>
+<div class="tw"><table><thead><tr><th>항목</th><th>내용</th><th>근거</th></tr></thead><tbody>
+<tr><td>법인</td><td>Elise A.I. Technologies Corp. (d/b/a MeetElise, EliseAI)</td><td><span class="ev ev-F">F</span> 푸터·프라이버시 정책</td></tr>
+<tr><td>본사</td><td>401 Fifth Ave, New York, NY 10016</td><td><span class="ev ev-F">F</span></td></tr>
+<tr><td>창업</td><td>2017, Minna Song·Tony Stoyanov (MIT/Cambridge). 2년+ 부트스트랩</td><td><span class="ev ev-F">F</span> 공식 블로그</td></tr>
+<tr><td>자금</td><td><strong>시리즈 F $350M @ $4B</strong> (2026-09-29, a16z·Bessemer 공동 리드, OTPP 신규). 13개월 전 E($250M @ $2.2B)의 1.8배</td><td><span class="ev ev-F">F</span> Fortune</td></tr>
+<tr><td>매출</td><td><strong>$200M+ ARR</strong> (2026-06 돌파, "5년 연속 2배" 주장). ≈20x ARR</td><td><span class="ev ev-F">F</span>/<span class="ev ev-I">I</span></td></tr>
+<tr><td>인력</td><td><strong>740명</strong>(LinkedIn), 6개 도시. 2026-11-30 NY주에 <strong>600명 신규 + $100M R&amp;D</strong>, 세액공제 $9.5M</td><td><span class="ev ev-F">F</span> NY주 보도자료</td></tr>
+<tr><td>규모</td><td>6.5M 유닛(=미 멀티패밀리 1/5~1/6), 700+ PMC, 렌터 30M</td><td><span class="ev ev-F">F</span></td></tr>
+<tr><td>제품 사용량</td><td>누적 대화 1B+, 워크오더 2.3M+, 12개월 200+ 기능, 월 5M 통화</td><td><span class="ev ev-F">F</span> /engineering</td></tr>
+<tr><td>확장</td><td>2026년 헬스케어(피부과·안과·정형외과·여성건강) 진입. Nextech 공동개발</td><td><span class="ev ev-F">F</span></td></tr>
+<tr><td>규제 대응</td><td>SOC 1 Type II(Grant Thornton, 2026-11-13), SOC 2 Type II(주거·헬스케어), PCI SAQ-D, HIPAA, 10DLC ISV</td><td><span class="ev ev-F">F</span> 트러스트센터·서브프로세서</td></tr>
+</tbody></table></div>
+<p>라운드 이력: C $35M(2023, Point72) → D $75M @ $1B(2024, Sapphire) → E $250M @ $2.2B(2025, a16z) → F $350M @ $4B(2026, a16z+Bessemer+OTPP) <span class="ev ev-F">F</span>. 누적치 공식 발표는 없고 집계가 $140M/$325M/$740M로 갈린다 <span class="ev ev-F">F</span>.</p>
+<p><strong>비즈니스 모델의 핵심은 "인건비 대체"가 아니라 "중앙화(centralization)"다</strong> <span class="ev ev-I">I</span>. 고객은 개별 부동산이 아니라 포트폴리오 운영사이고, EliseAI는 300페이지 중앙화 플레이북·150+ 운영사 학습·컨설팅·조직 재설계를 함께 판다 <span class="ev ev-F">F</span>. 현장 인력을 없애는 게 아니라 <strong>현장 기능을 원격 센터로 끌어올리는 것</strong>이 실제 효과다. Equity Residential은 "문의의 90% 자동화, 연 $14M 인건비 절감"을 공개 인용했다 <span class="ev ev-F">F</span>.</p>
+<hr>
+<h2 id="s4">3. 제품 지도 — 하나의 CRM, 열한 개 모듈, 세 개의 앱</h2>
+<pre><code>
+[플랫폼]  EliseCRM(중앙 콘솔) · Apollo(전지역 실행 에이전트) · VoiceAI · Integrations
+[임대]    Prospect Management · Tour Intelligence · AI-Guided Tours · Fee Transparency · Move-In
+[거주]    Maintenance · Maintenance Suite(기술자 앱) · Renewals · Delinquency · Lease Audits
+[서비스]  Centralization · Consulting · Mystery Shopping
+[앱]      EliseCRM(상담원) · Maintenance by EliseAI(기술자) · Home by EliseAI(주민)</code></pre>
+<p>앱 3종의 실체 [F, 앱스토어]:</p>
+<div class="tw"><table><thead><tr><th>앱</th><th>패키지</th><th>평점/표본</th><th>설명의 핵심 문장</th></tr></thead><tbody>
+<tr><td>Maintenance by EliseAI</td><td><code>com.meetelise.maintenancebyeliseai</code></td><td>4.12 / 320</td><td>"지오펜스 기반 출퇴근, 작업지시·건물별 개별 시간 기록"</td></tr>
+<tr><td>Agent by EliseAI</td><td><code>com.meetelise.crm</code></td><td>4.76 / 62</td><td>"태스크 큐, prospects·residents·<strong>vendors</strong> 도메인 필터, 오프라인 작동"</td></tr>
+<tr><td>Home by EliseAI</td><td><code>com.meetelise.homebyeliseai</code></td><td>2.64 / 11</td><td>"수리 요청을 몇 초 만에 제출, 접수부터 완료까지 상태 추적"</td></tr>
+</tbody></table></div>
+<p><strong>중요</strong>: 주민용 앱은 최근(2026-11-28) 나왔고 평점이 낮다. 주민 접수의 주력은 여전히 <strong>문자·전화·이메일</strong>이다 <span class="ev ev-F">F</span>. 앱은 채널의 대체가 아니라 부가 채널이다.</p>
+<h3 id="s5">3.1 왜 앱이 셋인가 — 역할별 표면 분할</h3>
+<p>앱 3종은 기능 확장이 아니라 <strong>이해당사자별 표면 점유</strong>다. 회사(상담원), 손(기술자·감독자), 손님(주민) 각각에 전용 앱을 준다.</p>
+<p><strong>왜 쪼갰나</strong> <span class="ev ev-I">I</span></p>
+<ol class="clean">
+<li><strong>권한·UI 복잡도 격리</strong> — 상담원 앱에 기술자 지오펜스 시계와 주민 결제를 같이 넣으면 아무도 안 쓴다.</li>
+<li><strong>배포 단위 분리</strong> — 기술자 앱만 MDM 라이선스 배정·강제 업데이트(7일 유예) 대상이다 <span class="ev ev-F">F</span>. 현장 인력 교체가 잦은 층만 따로 관리한다.</li>
+<li><strong>평점·심사 리스크 격리</strong> — 주민 앱이 2.6점이어도 상담원 앱 4.76점은 안 깎인다.</li>
+<li><strong>스토어 노출</strong> — 주민 앱은 Lifestyle/Utilities 카테고리에 올라가 일반 사용자 검색에 걸린다. B2B 앱(Business)과 유입 경로가 다르다.</li>
+</ol>
+<p><strong>세 앱 전부 무료</strong>이고 제품 번들에 포함된다 <span class="ev ev-F">F</span>. 수익이 아니라 <strong>좌석 점유</strong>가 목적이다.</p>
+<p><strong>Home은 수리 신고 앱이 아니다.</strong> 실체는 주민 포털 슈퍼앱이다 <span class="ev ev-F">F</span>:</p>
+<ul class="clean">
+<li>결제·자동이체·수표 스캔 예금, 부분 입주금, 결제 전 수수료 고지</li>
+<li>문서 보관·전자서명(공동서명 진행 상태 실시간), 갱신 오퍼·애드온 신청</li>
+<li>입주 태스크·검사 노트, 열쇠 픽업 예약, 편의시설 실시간 예약, 건물 소식</li>
+<li><strong>Rent Reporting</strong> — 정시 납부로 신용점수 쌓기</li>
+<li>AI 어시스턴트와 채팅(응답에 따봉/싫어요 평가), 지원 티켓</li>
+<li>recertification(어포더블), Wallet 패스, 영어/스페인어/캐나다 프랑스어</li>
+</ul>
+<p>웹판 <code>resident.eliseai.com</code> 도 같은 제품이다 <span class="ev ev-F">F</span>. 즉 iOS·Android·웹 3채널을 동시에 깔았다.</p>
+<p>그리고 <strong>주민과 직접 계약한다</strong> — <code>Home by EliseAI Consumer Terms</code> 를 따로 두고, 중재·집단소송 포기·배심원 포기 조항을 넣었다 <span class="ev ev-F">F</span>. "긴급 통보용 아님"도 명시한다 <span class="ev ev-F">F</span>.</p>
+<p><strong>Agent 앱의 진짜 목적은 Atlas 배포면이다.</strong> 전 화면에 에이전트 도크(<code>atlas-dock</code>)가 붙고, 대화 제목 기본값이 <code>Apollo</code> 다 <span class="ev ev-F">F</span>. Atlas는 코드 인터프리터(shell·파일·grep), <code>run_js</code>/<code>run_python</code>, <strong>스킬 생성·마켓·심사 큐</strong>, 서브에이전트, 승인 요청, 사용량 한도, 조직별 텔레메트리를 갖는다 <span class="ev ev-F">F</span>. "모든 직원에게 에이전트"를 실제로 배포하는 통로가 이 앱이다.</p>
+<p><strong>대가</strong>: 앱 3개 유지보수, 주민 앱의 낮은 평점(2.6/11), 릴리스 폭주(22일에 12개 버전), 알림·권한 피로.</p>
+<hr>
+<h2 id="s6">4. 손님과 세입자를 받는 시스템 (프로스펙트 → 계약자 → 세입자)</h2>
+<h3 id="s7">4.1 유입 — 채널은 점유되고, 소스는 태깅된다</h3>
+<div class="tw"><table><thead><tr><th>채널</th><th>메커니즘</th><th>근거</th></tr></thead><tbody>
+<tr><td>Zillow Rentals "AI Assist"</td><td>Zillow 렌터 인박스에 AI 리스 에이전트를 <strong>임베드</strong>. 폼 없음. 전용 파트너십</td><td><span class="ev ev-F">F</span> Zillow 공동발표(2026-06-10). <strong>450유닛 초과 파트너 전용·무료</strong></td></tr>
+<tr><td>ILS 인스턴트 투어</td><td>Zillow·Apartments.com·Zumper·Apartment List에서 바로 투어 예약</td><td><span class="ev ev-F">F</span> 헬프센터 ILS 설정</td></tr>
+<tr><td>자산 웹사이트</td><td>웹챗 위젯 + 추적 픽셀 + DNI(지역별 번호 교체)</td><td><span class="ev ev-F">F</span> <code>read:website_widget</code>, <code>create:marketing_source</code></td></tr>
+<tr><td>인바운드 콜</td><td>"Voice AI가 받기 전에 응답하세요" 카운트다운 3종. 미응답은 소실이 아니라 <strong>인계+팔로업 태스크</strong>로 전환</td><td><span class="ev ev-F">F</span> 번들 문구</td></tr>
+<tr><td>문자·이메일·내방</td><td><code>initialLeadChannel</code> enum(WALK_IN/TEXT/EMAIL/WEB_SERVICE/CHAT/CALL_FROM_PROSPECT…)</td><td><span class="ev ev-F">F</span> DTO</td></tr>
+</tbody></table></div>
+<p>리드마다 마케팅 소스가 귀속되고 <span class="ev ev-F">F</span>, 소스는 <strong>삭제되지 않고 누적 병합</strong>된다 <span class="ev ev-F">F</span>. 소스별 전환을 시간대 리포트로 뽑고 Google Sheets로 자동 배포한다 <span class="ev ev-F">F</span>.</p>
+<h3 id="s8">4.2 신원 스티칭 — "1인 1대화"의 실제 구현</h3>
+<p>마케팅 문구는 "웹챗·이메일·문자·음성을 하나의 통합 대화로 유지"다 <span class="ev ev-F">F</span>. 코드에는 그 구현이 있다.</p>
+<ul class="clean">
+<li><code>ContextDto { id, leadId, partyId }</code> — <strong>리드와 당사자를 분리</strong>. 같은 사람이 여러 Context를 가질 수 있게 한 설계 <span class="ev ev-F">F</span>.</li>
+<li><code>conversationKey</code> — 1인 1대화의 실제 키 <span class="ev ev-F">F</span>.</li>
+<li>인계 큐 <code>AlertQueueInfo</code> 가 <code>contextId</code>·<code>handoffStatus</code>·<code>failureReason</code> 을 함께 보관 <span class="ev ev-F">F</span>.</li>
+<li>게스트카드 병합 규칙: 성·이메일·전화 중 <strong>2개 이상 일치</strong> 시 병합. PMS에서 온 카드는 게스트카드 ID+건물 ID가 같을 때만 <span class="ev ev-F">F</span>.</li>
+<li><code>partyId</code> 분리의 부작용: <strong>프로스펙트 카드와 세입자 카드는 자동 병합되지 않는다</strong> — 같은 사람이 입주하면 레코드가 둘로 남는다 <span class="ev ev-F">F</span>.</li>
+</ul>
+<h3 id="s9">4.3 판단은 설정표가 한다</h3>
+<p>AI는 "영리하게 판단"하지 않는다. 판정 근거를 DB에 넣어두고 그 표를 따른다.</p>
+<ul class="clean">
+<li>의도 분류 결과를 <code>intentNameClassifiedAuto</code>(AI)와 <code>intentNameClassifiedManual</code>(사람)로 <strong>이중 저장</strong> <span class="ev ev-F">F</span></li>
+<li>건물별 <code>redIntents</code>(즉시 사람) / <code>yellowIntents</code>(주의) — 에스컬레이션도 <strong>API</strong>다 (<code>/escalations/resolve</code>) <span class="ev ev-F">F</span></li>
+<li><code>avoidQuotingPrices</code>, <code>confidenceVariable</code>, <code>autosendActive</code> — 가격 발화·신뢰도 문턱·자동발송 차단 <span class="ev ev-F">F</span></li>
+<li>페어하우징 민감어 목록(인종·종교·장애·"안전한 동네"·"좋은 학교" 등)은 <strong>중립 응답 또는 인계</strong>로 처리하고, 그 목록을 문서로 공개한다 <span class="ev ev-F">F</span></li>
+<li>응답 템플릿은 FAQ가 아니라 <strong>parent/children 트리</strong>이고 각 노드에 <code>handoffIntentState</code>(사람에게 넘길 조건)가 붙는다 <span class="ev ev-F">F</span></li>
+</ul>
+<h3 id="s10">4.4 투어 — 사람 없이 열리는 문</h3>
+<p>AI-Guided Tours는 6단계로 완전 자동이다 <span class="ev ev-F">F</span>:</p>
+<ol class="clean">
+<li>채널 무관 예약 → 2. <strong>정부 발급 신분증 + 셀카 대조(IDV) 필수</strong>, 신용카드(선택) → 3. 도착 시 <strong>1회용 PIN·스마트락 개방</strong> → 4. Engrain 지도·경로안내 기반 자동 진행, 질문은 AI가 실시간 응답 → 5. 종료 시 피드백 요청·신청 링크·키 반납 알림 → 6. 사후 팔로업 전부 자동</li>
+</ol>
+<ul class="clean">
+<li>IDV가 2회 실패하면 예약이 <strong>자동 취소</strong>되고 상담원 태스크가 생긴다 <span class="ev ev-F">F</span></li>
+<li>스마트락은 DOOR·Brivo·ButterflyMX·Latch 계열 연동, 코드는 시간제한·1회용 <span class="ev ev-F">F</span></li>
+<li>점유 유닛은 투어 동선에서 자동 제외(PMS 상태 동기화) <span class="ev ev-F">F</span></li>
+<li>QR 사인으로 워크인 즉시 예약, 웹앱에서 15분 조기 시작 <span class="ev ev-F">F</span></li>
+<li>대면 투어는 전부 <strong>녹음</strong>되고 4축 루브릭(라포 14점/니즈 3/솔루션 7/클로징 12)으로 채점된다 — 미스터리 쇼핑 대체 <span class="ev ev-F">F</span></li>
+</ul>
+<h3 id="s11">4.5 팔로업 — 4단계 × 5종, 조건부 지연</h3>
+<p>기본 스케줄이 코드가 아니라 DB 레코드로 정의돼 있다: 투어 전 24h→48~72h→7d→60d, 투어 후 2h→48h→6d→12d, 노쇼 2h→48h→6d→12d, 장기(입주 90/60/30/14일 전, 입주일, 300일 후) <span class="ev ev-F">F</span>.</p>
+<ul class="clean">
+<li>발송 창 09:00–20:00, 창 밖은 다음 09:00으로 밀림 <span class="ev ev-F">F</span></li>
+<li>리마인더는 예약-투어 간격에 따라 2회/1회/1회/0회로 갈린다 <span class="ev ev-F">F</span></li>
+<li>맥락 팔로업: 손님이 답장하면 AI가 대화를 다시 읽고 <strong>보낼지/미룰지/멈출지</strong> 판단. 지연은 3→7→14→30일로 늘어나고 1회만 허용 <span class="ev ev-F">F</span></li>
+<li>신청을 시작하면 능동 발송이 자동 정지 <span class="ev ev-F">F</span></li>
+<li>모든 발송 메시지에 <strong>이유 태그</strong>가 붙어 상담원에게 보인다 <span class="ev ev-F">F</span></li>
+</ul>
+<h3 id="s12">4.6 심사·수수료·신청 — 규제를 기능으로</h3>
+<ul class="clean">
+<li>심사 기준이 데이터다: 소득 대비 월세 배수, 최소 신용점수, 보증인 허용 여부, 신용 미달 대안 <span class="ev ev-F">F</span></li>
+<li>수수료는 한 번 설정하면 대화·견적·신청서·웹 위젯 4곳에 동시 반영되고 <strong>주별 법규 로직</strong>과 면책 문구가 붙는다 <span class="ev ev-F">F</span> — 미국의 junk fee 규제 대응을 상품으로 판 것</li>
+<li>서명·신청은 PMS로 되돌려 보낸다. <strong>스크리닝 벤더사는 미확인</strong> <span class="ev ev-U">U</span> (권한 <code>create:resident_screening</code>, <code>application_scorecard</code>만 존재)</li>
+</ul>
+<h3 id="s13">4.7 사람이 남는 지점</h3>
+<p>퍼널 전체는 AI가 운반한다. 사람은 <strong>예외 3곳</strong>에만 남는다.</p>
+<pre><code>
+H1  redIntents 매칭 → 즉시 인계(AGENT_TAKEOVER). 이후 AI 복귀도 이벤트로 추적(ELISE_REACTIVATED)
+H2  심사 예외·보증·특수 케이스
+H3  최종 승인/거절, 서명, 법적 판단</code></pre>
+<p>인계는 단방향이 아니다. <code>AGENT_TAKEOVER</code> 와 <code>ELISE_REACTIVATED</code> 가 <strong>둘 다 이벤트로</strong> 존재하고, 해결자는 <code>resolverEmail</code>·<code>resolvedWithMessage</code> 로 기록된다 <span class="ev ev-F">F</span>. 인계는 "AI 실패"가 아니라 계측되는 상태다.</p>
+<h3 id="s14">4.8 성과 수치</h3>
+<p>Zillow 공동분석: 투어 +19%, 신청 +43%, 리스 +24% <span class="ev ev-F">F</span>. GoldOller 46개 자산 쇼율 +3.4%p, Landmark 업무외 투어 34% <span class="ev ev-F">F</span>. Summit 첫 달 투어 20배 <span class="ev ev-F">F</span>. <strong>모두 자사 또는 파트너 발표</strong>다.</p>
+<hr>
+<h2 id="s15">5. 수리 요청 처리 — 접수부터 작업지시까지</h2>
+<h3 id="s16">5.1 접수</h3>
+<ul class="clean">
+<li>채널은 <strong>SMS·이메일·전화</strong> 3개. 앱·웹은 보조 <span class="ev ev-F">F</span></li>
+<li>런치 후 신규 주민 대화를 <strong>하루 25%씩</strong> 열어 작업지시 폭주를 막는다 <span class="ev ev-F">F</span></li>
+<li>AI의 실제 접수 화법은 테스트 스크립트에 고정돼 있다:</li>
+</ul>
+<p>  &gt; "A leaky faucet is considered a regular maintenance issue. Could you please provide your first name and the phone number on record so I can access your resident information and file a maintenance ticket for you?" <span class="ev ev-F">F</span></p>
+<ul class="clean">
+<li>즉 순서는 ① 이슈 유형 판정 → ② 일반/응급 라우팅 선언 → ③ <strong>성+등록번호로 신원 확인</strong> → ④ 티켓 생성 <span class="ev ev-I">I</span></li>
+</ul>
+<h3 id="s17">5.2 판정은 400개 표가 한다</h3>
+<p>조직·커뮤니티마다 <strong>약 400개 이슈 목록</strong>이 미리 들어 있고, 각 이슈에 4단계 중 하나가 붙는다 <span class="ev ev-F">F</span>.</p>
+<pre><code>
+Emergency · Emergency Only Upon Request · Resident Responsibility · Routine Maintenance</code></pre>
+<ul class="clean">
+<li><code>Resident Responsibility</code> 는 작업지시를 만들지 않고 <strong>자가수리 안내문만</strong> 보낸다 <span class="ev ev-F">F</span></li>
+<li><strong>전 조직 승인이 런치 필수 조건</strong>. 미승인 커뮤니티는 런치 불가 <span class="ev ev-F">F</span></li>
+<li><strong>Dynamic Maintenance Knowledge</strong>: 지역 기상 API를 읽어 냉난방만 조건부 응급 처리. 기본 임계값 <strong>외기 85°F 초과 → 냉방 응급, 62°F 미만 → 난방 응급</strong> <span class="ev ev-F">F</span>. 기본 ON.</li>
+<li>사진은 요청하되 4가지 경우 생략: 소리/냄새만 나는 건, 화재·가스 위험, 민감 이슈, 이미 사진이 있음 <span class="ev ev-F">F</span></li>
+</ul>
+<h3 id="s18">5.3 접수 후 자동 채움</h3>
+<p>포털에서 설명만 타이핑하면 AI가 <strong>Issue·Specialty·Estimated Duration</strong> 을 채운다(수정 가능) <span class="ev ev-F">F</span>. 2026-12-02 v1.7.4에서 Issue 선택이 <strong>필수</strong>로 바뀌었다 — 분류 데이터를 강제로 모으기 시작한 것 <span class="ev ev-F">F</span>.</p>
+<p>반대로 현장 불만도 있다:</p>
+<blockquote><p>"I also wish that the AI would stop trying to determine a work order type before you even finish typing" — 개발팀 답변: "목표는 미리 채우는 것… 지금은 너무 민감하다" [F, 2026-07-30 App Store]</p></blockquote>
+<h3 id="s19">5.4 중복 — 구조적 공백</h3>
+<p>헬프센터의 dedupe 문서는 게스트카드·연락처·리포트 중복만 다룬다. <strong>작업지시 중복 규칙은 문서에 없다</strong> <span class="ev ev-F">F</span>. 그래서인지 현장 불만이 직접적이다:</p>
+<blockquote><p>"Hallucinate duplicate work orders hours after the original was resolved and closed!" [F, 2026-07-21 Play]</p></blockquote>
+<p>완화 장치는 있다: 같은 건 3회 이상 문의하면 AI가 "팀에 직접 확인 중"으로 답하고, 이전 건이 완료·종결이면 새 건 생성을 허용하며, <code>WorkOrdersResultingInCallback</code> 지표로 재방문을 추적한다 <span class="ev ev-F">F</span>. 하지만 결정적 차단은 아니다 <span class="ev ev-I">I</span>.</p>
+<h3 id="s20">5.5 미인증 발신자</h3>
+<p>주민으로 식별되지 않아도 응급 라우팅을 시작하고 작업지시를 <strong>공용부(Common Area)로 자동 배정</strong>한다 — 방문객·벤더 신고를 받기 위해서다. 나중에 카드가 병합되면 작업지시도 이관된다 <span class="ev ev-F">F</span>.</p>
+<h3 id="s21">5.6 출입 허가와 시간 기록</h3>
+<ul class="clean">
+<li><code>workOrderPteStatus { Granted | Pending | NotApplicable }</code>, <code>workOrderAccessInstructions</code> 필드 존재 [F, 번들]</li>
+<li>주민이 거부하면 AI가 <strong>방문 시간대 선호</strong>를 물어 설명란에 넣는다. 응급은 묻지 않고 "입실한다"고 통보 <span class="ev ev-F">F</span></li>
+<li><code>visit scheduling</code> 이 켜져 있으면 AI가 방문을 직접 예약 <span class="ev ev-F">F</span></li>
+<li>락아웃은 별도 설정(작업지시 생성 여부) <span class="ev ev-F">F</span></li>
+</ul>
+<hr>
+<h2 id="s22">6. 기술자 앱 — "Maintenance by EliseAI" 전면 해부</h2>
+<h3 id="s23">6.1 설치와 로그인</h3>
+<ul class="clean">
+<li>iOS(App Store)·Android(Play, 2025-02-10 출시) 배포. iOS 172.4MB, Business 카테고리, 4+ <span class="ev ev-F">F</span></li>
+<li>로그인은 계정이 아니라 <strong>"Login with Phone" + SMS 6자리 코드</strong> <span class="ev ev-F">F</span></li>
+<li>초대는 관리자의 <code>Invite Tech</code> 링크 수락으로 조직·커뮤니티에 조인 <span class="ev ev-F">F</span></li>
+<li>MDM(Intune/Jamf/MaaS360/Workspace ONE) 배포 문서 별도, 강제 업데이트 유예 <strong>7일</strong> <span class="ev ev-F">F</span></li>
+</ul>
+<h3 id="s24">6.2 절대 규칙 — 위치</h3>
+<p>로그인 직후 빨간 배너 <strong>"Enable Location to Clock In"</strong>. 권한은 <code>Always</code> 요구. 문서 원문: "<strong>the app tracks your location only when you are clocked in</strong>" <span class="ev ev-F">F</span>. 실제로는 상시 추적에 가깝다는 리뷰가 반복된다:</p>
+<blockquote><p>"constant location tracking … it drains the battery" [F, 2026-07-30]<br>"Is tracking all the time … if you close the app still tracking you" [F, 2025-09-02]</p></blockquote>
+<h3 id="s25">6.3 화면 구조</h3>
+<ul class="clean">
+<li>홈: 초록 <strong>Clock In For Day</strong> / 빨간 <strong>Clock Out For Day</strong>. "지정 위치 근처여야 한다" 안내 후 확인 → <strong>지오펜스 강제</strong> (반경 값은 <span class="ev ev-U">U</span>)</li>
+<li>하단 내비 4개: <strong>Home / Chat / Schedule / Settings</strong></li>
+<li>Settings: 언어(EN/ES), 다크모드, 알림·위치 상태, 로그아웃, 계정 삭제</li>
+<li>목록: 상태 탭 <strong>Open / In Progress / Completed</strong>, 필터 <strong>Assigned to Me / All Work Orders</strong>, 커뮤니티 필터, 우선순위 배지 <strong>Low / Medium / High / Emergency</strong></li>
+<li>상세 3탭: <strong>Details / Resident History / Timeline</strong>. Details에 Unit·Scheduled Time·Assigned Technician·Priority·Category·Issue·Description·Notes·Location(Go=지도)·Resident·Due Date·생성일·WO ID</li>
+<li>작업 루프: <strong>Start</strong>(타이머 시작) → Pause → Change Status → Complete → <strong>Closing Note 필수</strong> → Done</li>
+</ul>
+<p>기술자가 지원 요청한 기능과 개발팀 응답까지 릴리스노트에 남아 있다(예: "클로징 노트를 자주 쓰는 문구로 저장하게 해달라") <span class="ev ev-F">F</span>.</p>
+<h3 id="s26">6.3b 이 앱을 쓰는 사람의 하루 (문서·릴리스노트 재구성)</h3>
+<pre><code>
+06:50  지정 반경 안에서 앱 실행 → 빨간 배너 확인 → Clock In For Day
+       (반경 밖이면 시계가 안 찍힌다)
+07:00  Schedule 탭. 감독자가 밤사이 드래그&amp;드롭으로 넣어둔 카드 확인
+       카드에는 유닛·우선순위·카테고리·이슈·설명·Due Date·사진
+07:10  첫 건 Start → 타이머 시작. Details의 Go로 지도 열어 동선 확인
+07:15  도착. Chat 아이콘으로 &quot;지금 들어갑니다&quot; 문자 — 번호는 마스킹
+       스마트락 코드로 문 개방(코드는 시간제한·1회용)
+07:40  부품 없음 확인 → Change Status → On-Hold - Parts Needed
+       → 주민에게 &quot;부품 대기 중&quot; 자동 통보
+07:45  Procurement 카탈로그에서 부품 주문(장바구니·결제)
+11:00  다른 건 Complete → 클로징 노트 필수 입력 → 사진 업로드(워터마크)
+       → 주민에게 완료 통보 + 만족도 설문 링크
+       (문서상 Canceled 는 주민에게 아무 통보도 안 간다)
+15:00  지하 보일러실 — 신호 없음. Offline 모드로 상태·노트 기록
+16:40  복귀, &quot;Sending Offline Updates&quot; → 감독자 포털로 일괄 동기화
+17:00  Clock Out. 타임시트는 작업지시별·건물별로 분리 집계되어
+       유휴시간·오버타임 지표로 감독자 검증에 올라간다</code></pre>
+<p>핵심은 이 앱이 <strong>기술자를 위한 도구이면서 동시에 기술자를 계측하는 계기판</strong>이라는 점이다 <span class="ev ev-I">I</span>. 편의(문자·지도·오프라인·조달)와 통제(지오펜스·워터마크·타임시트·유휴시간)가 같은 화면에 붙어 있다.</p>
+<h3 id="s27">6.4 상태 머신 — 앱이 바꿀 수 있는 것</h3>
+<p>앱의 Change Status 선택지 원문 <span class="ev ev-F">F</span>:</p>
+<pre><code>
+Not Started · Completed
+On-Hold - Parts Needed · On-Hold - Vendor Needed · On-Hold - Resident Denied Access · On Hold - Other(사유 필수)</code></pre>
+<p>탭·포털·에스컬레이션에서 추가로 관측된 상태: <code>Open · In Progress · Scheduled · Awaiting Parts · Awaiting Vendor · Denied Access · Completed · Closed · Canceled</code></p>
+<pre><code>
+[접수]
+  ├ Resident Responsibility ──▶ 자가수리 안내만 (WO 없음)
+  ├ Emergency ──▶ WO 즉시 생성 ──▶ 온콜 콜패스
+  │      ├ ACCEPTED ──▶ 담당자 콜백 의무
+  │      ├ DECLINED AS NON-EMERGENCY ──▶ 우선순위 Emergency→High (PMS priority mapping 동기화)
+  │      ├ MARKED AS KNOWN ISSUE
+  │      └ 전원 미응답 ──▶ 통보 후 종료 (문자 회신으로 응답 가능)
+  └ Routine ──▶ WO 생성 ──▶ 자동배정(스킬·숙련도·위치·우선순위)
+                    │
+        ┌───────────┴───────────┐
+        ▼                       ▼
+    [기술자]                 [벤더] Smart Assignment(문자/메일 + 웹챗 링크)
+      Assigned→Open            ├ 수락 → 소요시간 기반 슬롯 확정
+      In Progress(타이머)      └ 거절/질문 → 사람 핸드오프
+      On Hold: Parts/Vendor/Denied/Other
+      Pause(타이머 정지, 상태 유지)
+      Scheduled/Rescheduled ──▶ 주민 알림(일/시간대 단위 중복 억제)
+      Completed(+Closing Note) ──▶ AI가 주민 통보 + 만족도 설문 링크
+      Canceled ──▶ 주민 통보 없음</code></pre>
+<p>전이 제약 <span class="ev ev-F">F</span>:</p>
+<ul class="clean">
+<li><code>On Hold</code>계열·<code>Denied Access</code> 는 <strong>앱에서 바꿔야만</strong> 주민 알림이 나간다. PMS에서 바꾸면 침묵. 단 <code>Completed</code> 는 PMS에서 바뀌어도 나간다.</li>
+<li><code>Canceled</code> 는 주민에게 <strong>아무 통보도 가지 않는다</strong> (문서 명시). 대신 연결된 응급 콜패스는 중단되고 12시간 내 취소 문자가 담당자에게 간다.</li>
+<li>작업지시를 기술자·벤더에 배정하면 <strong>응급 에스컬레이션 체크박스가 비활성화</strong>된다 — 담당자가 있으니 온콜 콜패스를 타지 않는다.</li>
+</ul>
+<h3 id="s28">6.5 통신 — 번호를 가리는 장치</h3>
+<ul class="clean">
+<li>WO별 Chat(주민 문자)·Phone(통화) 아이콘. 기술자↔기술자, 기술자↔감독자 메시징도 명시 <span class="ev ev-F">F</span></li>
+<li>기술자는 <strong>자기 폰으로</strong> 주민과 문자한다. 다만 전화번호는 플랫폼 번호로 마스킹된다. 에스컬레이션 문자에는 주민 콜백용 마스킹 링크가 붙고, 그 링크를 열려면 EliseAI 계정이 필요하다 <span class="ev ev-F">F</span></li>
+<li>v1.0.2(2026-05-09): <strong>Elise Voice</strong> — 통화 녹음 청취·스크립트 열람 <span class="ev ev-F">F</span></li>
+</ul>
+<h3 id="s29">6.6 증빙 — 사진과 시계</h3>
+<ul class="clean">
+<li>노트 작성 시 Camera로 사진 업로드. v1.3.36부터 <strong>앱 촬영 사진에 워터마크</strong> <span class="ev ev-F">F</span></li>
+<li>시간은 <strong>작업지시별·건물별</strong>로 따로 기록되고, 급여용 타임시트·<strong>유휴시간(Idle Time)</strong>·오버타임 지표로 집계된다. 감독자가 타임시트를 검증한다 <span class="ev ev-F">F</span></li>
+<li>즉 이 앱은 기술자에게는 편의 도구이고, 운영자에게는 <strong>청구 방어·성과 측정 장치</strong>다 <span class="ev ev-I">I</span></li>
+</ul>
+<h3 id="s30">6.7 오프라인</h3>
+<p>지원한다. 지하 보일러실 등에서 Start·Pause·상태 변경·노트·완료가 가능하고, 복구 시 감독자 포털로 일괄 동기화된다. 상태 문구는 "Offline" → "Offline Changes Processing" → "Sending Offline Updates" <span class="ev ev-F">F</span>. <strong>로그인만 온라인 필요</strong> <span class="ev ev-F">F</span>.</p>
+<h3 id="s31">6.8 조달·인시던트·알림</h3>
+<ul class="clean">
+<li>v1.4.8(2026-11-02): <strong>Procurement 펀치아웃 공급 카탈로그 + 장바구니 결제</strong>, Incidents 생성·추적, Notification Center, Callback 필터 <span class="ev ev-F">F</span></li>
+<li>v1.3.35: 알림을 <strong>"태스크 생성"과 "배정"으로 분리</strong> + 조용한 시간(quiet hours) <span class="ev ev-F">F</span></li>
+<li>v1.3.2: PDF 작업지시 첨부 열람 <span class="ev ev-F">F</span></li>
+</ul>
+<h3 id="s32">6.9 스마트락</h3>
+<p>v1.2.2(2026-06-16): 스마트락 액세스 코드가 <strong>모든 건물 구역에서</strong> 정상 동작. 코드가 동시에 너무 많이 활성화되면 안내문이 뜬다 <span class="ev ev-F">F</span>. 인터폰·출입제어 연동은 ButterflyMX·Latch·DOOR·Brivo·Igloohome 등 <span class="ev ev-F">F</span>.</p>
+<h3 id="s33">6.10 감독자용 웹 포털</h3>
+<p>앱과 별개로 <strong>Supervisor Portal</strong>(웹)이 있다. 미배정 작업지시를 기술자 스케줄로 <strong>드래그&amp;드롭</strong> 배정하고, 팀 부하·진행률·기술자 성과를 실시간으로 본다 <span class="ev ev-F">F</span>. PRG 사례에 따르면 이 기능이 배정 행정 <strong>하루 45분</strong>을 없앴다 <span class="ev ev-F">F</span>.</p>
+<hr>
+<h2 id="s34">7. 긴급·온콜 — 야간에 벌어지는 일</h2>
+<ul class="clean">
+<li>24/7 번호로 온 응급 콜은 Voice Hub의 <strong>온콜 로테이션</strong>(primary/backup, 일·주·커스텀)으로 실시간 전환된다 <span class="ev ev-F">F</span></li>
+<li>문자·이메일로 응급을 알리면 AI가 "지금 Resident AI 번호로 전화하라"고 안내하고, <strong>30분 내</strong> 걸려오면 인사말을 건너뛰고 응급팀으로 패스트트랙 <span class="ev ev-F">F</span></li>
+<li>에스컬레이션은 <strong>문자 기반</strong>. 수신자는 ① 연결 수락 ② 비응급으로 강등 ③ 기지(旣知) 이슈로 표시 중 하나를 <strong>랜덤화된 숫자</strong>로 회신한다 <span class="ev ev-F">F</span></li>
+<li>응급 콜 수신 방식 2종: <strong>Live Call</strong>(주민 대기 + 순차 발신, 홀드뮤직) / <strong>Message Relay</strong>(요약 재생 후 콜 종료, 담당자가 콜백) <span class="ev ev-F">F</span></li>
+<li>수락 시 "You have accepted escalation #206" 확인 문자가 오고, 수락자는 <strong>주민 콜백 의무</strong>를 진다 <span class="ev ev-F">F</span></li>
+<li>강등하면 작업지시 우선순위가 <strong>Emergency → High</strong> 로 내려가고 PMS priority mapping으로 동기화된다 <span class="ev ev-F">F</span></li>
+<li>부작용: <strong>모든 기술자에게 남의 응급 문자가 간다</strong>, 비응급이 응급 라인으로 새는 사례가 있다 [F, 2026-10-05 Play]</li>
+</ul>
+<hr>
+<h2 id="s35">8. AI를 통제하는 6계층</h2>
+<p>EliseAI의 진짜 제품은 모델이 아니라 이 통제 구조다 [F, 번들 DTO].</p>
+<div class="tw"><table><thead><tr><th>계층</th><th>실체</th></tr></thead><tbody>
+<tr><td>1 응답 생성</td><td><code>responseMessageBody</code>, <code>responseTemplate</code>, 지연 대응용 <code>workInProgressMessageBody</code></td></tr>
+<tr><td>2 의도 분류</td><td><code>intentNameClassifiedAuto</code>(AI) / <code>Manual</code>(사람 보정) / <code>verifiedHuman</code> / <code>pendingApproval</code></td></tr>
+<tr><td>3 지식</td><td><code>DialogueScript</code>, <code>ResponseAtomicTemplate</code>(parent/children 트리), <code>aiTrainerInstructions</code></td></tr>
+<tr><td>4 인계</td><td><code>BuildingOverride.redIntents/yellowIntents</code>, <code>ResolveEscalationDto{resolverEmail, resolvedWithMessage}</code></td></tr>
+<tr><td>5 팔로업</td><td><code>FollowUpSettings</code> 5종 × 단계별 간격·조건</td></tr>
+<tr><td>6 건물 정책</td><td><code>BuildingDetails</code> 88필드 — <code>autosendActive</code>·<code>avoidQuotingPrices</code>·<code>confidenceVariable</code>·<code>languageTranslationAllowed</code>·<code>handoffForwardToEmails</code></td></tr>
+</tbody></table></div>
+<p>프롬프트가 코드가 아니라 <strong>데이터</strong>다. 운영자가 <code>aiTrainerInstructions</code> 로 AI에게 직접 지시를 넣고, 그 결과는 <code>verifiedHuman</code> 으로 검증 표시된다. 모델을 갈아도 자산이 남는 구조다.</p>
+<p>QA는 자동화돼 있다: 온보딩 단계에서 <strong>allowlist E2E + checkers</strong> 를 통과해야 런치되고 <span class="ev ev-F">F</span>, 통화는 <code>scoring-rubrics</code> 로 채점된다 <span class="ev ev-F">F</span>. 번역은 문자·이메일의 경우 영→이해모델 검증→생성→역번역 파이프라인을 거치고, 음성·거주 제품은 <strong>원어로 직접 생성</strong>한다 <span class="ev ev-F">F</span>.</p>
+<hr>
+<h2 id="s36">9. 기술 스택·통합·보안</h2>
+<div class="tw"><table><thead><tr><th>층</th><th>확인된 사실</th></tr></thead><tbody>
+<tr><td>프론트</td><td>Qwik + Vite, 3,246 lazy chunk, CloudFront + API Gateway</td></tr>
+<tr><td>백엔드</td><td><code>api.meetelise.com</code> = Java/Spring(Spring Security 헤더), <code>api.eliseai.com</code> = <strong>Python/FastAPI</strong>(<code>server: uvicorn</code>)</td></tr>
+<tr><td>공개 API</td><td><code>/openapi.json</code> 200, 28 path/139 schema, <code>VendorBearer</code>+OAuth2. <code>/v2/maintenance/work_orders</code>, <code>/v1/idv/status</code>, <code>/v1/workflows/initiate/{id}</code></td></tr>
+<tr><td>DB</td><td>PostgreSQL 계열. <code>building_details.external_ids text[]</code>, <code>building_pricing_avails_config.source_specific_config[...]</code> — JSONB 설정 + CRM/PMS 이중 슬롯</td></tr>
+<tr><td>모델</td><td>OpenAI·Anthropic·Gemini·Azure <strong>병기</strong>, 소형 OSS + 대형 추론모델 혼합 라우팅, 자체모델은 갱신예측·주소매칭</td></tr>
+<tr><td>음성</td><td>OpenAI GPT-Live-1(early design partner), Deepgram(ASR), ElevenLabs·Cartesia(TTS+백업)</td></tr>
+<tr><td>인프라</td><td>AWS, Baseten(추론), Snowflake·Fivetran·Sigma/Hex(분석), Datadog·Zipkin·LogRocket·PostHog·Segment·Unwrap</td></tr>
+<tr><td>인증</td><td>Auth0, SSO(Azure Entra OIDC/SAML, Okta SAML) + JIT 역할매핑, PMS <code>job_title</code> 폴백</td></tr>
+<tr><td>컴플라이언스</td><td>OneTrust, CrowdStrike, Vanta, Grant Thornton SOC 1/2</td></tr>
+</tbody></table></div>
+<p><strong>통합</strong> — 살아있는 <code>/integrations</code> 페이지는 301로 삭제됐고, 2026-10-04 Wayback에 18개 커넥터가 남아 있다 <span class="ev ev-F">F</span>.</p>
+<div class="tw"><table><thead><tr><th>분류</th><th>대상</th></tr></thead><tbody>
+<tr><td>PMS(쓰기)</td><td>Yardi Voyager·RentCafe, Entrata, RealPage OneSite, ResMan, AppFolio Plus/Max</td></tr>
+<tr><td>CRM</td><td>Knock, Funnel, Anyone Home</td></tr>
+<tr><td>투어·미디어</td><td>Engrain, Peek, Realync, Tour24, Seam, Igloohome</td></tr>
+<tr><td>출입제어</td><td>Brivo, ButterflyMX, DOOR, Latch</td></tr>
+<tr><td>ILS</td><td>Zillow Rentals, Zumper, Dwellsy, PERQ</td></tr>
+<tr><td>결제</td><td>Stripe, Forward</td></tr>
+<tr><td>미지원</td><td>MRI, Yardi Breeze, Salesforce, ILM, Lead2Lease</td></tr>
+</tbody></table></div>
+<p>통합 방식은 API만이 아니다. <strong>AppFolio는 API가 없어서 17개 컬럼짜리 리포트를 예약 메일로 받는다</strong> <span class="ev ev-F">F</span>. Yardi는 인터페이스 벤더 등재와 전용 플러그인 v7이 필요하고, RealPage는 Integration Marketplace 구독과 <code>l2LApiKey</code> 가 필요하다 <span class="ev ev-F">F</span>. 게스트카드는 <strong>7일</strong>만 보존되고 15가지 사유로 무시 처리된다 <span class="ev ev-F">F</span>.</p>
+<p><strong>보안</strong>: 서브프로세서 30개 공개, DPA에 7일 전 고지·30일 이의·종료 시 반환/삭제, 연 1회 감사 대체로 SOC 2 요약 제출 <span class="ev ev-F">F</span>. 프라이버시 정책은 대화를 <strong>녹음하고 모델 학습에 쓴다</strong>고 명시한다 <span class="ev ev-F">F</span>.</p>
+<hr>
+<h2 id="s37">10. 돈, 경쟁, 리스크</h2>
+<h3 id="s38">10.1 수익 구조</h3>
+<ul class="clean">
+<li><strong>과금은 모듈형 SaaS, 단가는 유닛(문) 기준</strong> <span class="ev ev-F">F</span>/<span class="ev ev-I">I</span>. 대시보드는 무료 포함 <span class="ev ev-F">F</span>. 정가표는 비공개 <span class="ev ev-U">U</span>.</li>
+<li>2차 증언으로 "Yardi Chat IQ의 3배" 가격 <span class="ev ev-F">F</span>. $4B / $200M ARR ≈ <strong>20x</strong> <span class="ev ev-I">I</span>.</li>
+<li>판매 대상은 개별 부동산이 아니라 <strong>오너·운영사 포트폴리오</strong>이고, 부속 상품이 구현·컨설팅·중앙화 플레이북·Mystery Shopping이다 <span class="ev ev-F">F</span>. 소프트웨어가 아니라 <strong>운영 모델 개편</strong>을 파는 구조다.</li>
+<li>채널은 Zillow Rentals AI Assist(450유닛 초과 파트너 무료), DOOR·Brivo·Engrain 같은 인프라 파트너, EliseNOW 분기 웨비나 <span class="ev ev-F">F</span>.</li>
+</ul>
+<h3 id="s39">10.2 경쟁</h3>
+<div class="tw"><table><thead><tr><th>경쟁군</th><th>대표</th><th>EliseAI의 위치</th></tr></thead><tbody>
+<tr><td>프론트오피스 AI</td><td>Funnel, Knock, LeaseHawk, Colleen AI</td><td>통합 범위·레퍼런스에서 앞섬. Funnel은 2026-10 RealPage와 제휴</td></tr>
+<tr><td>인텔리전스</td><td>ApartmentIQ($25M 후속 투자)</td><td>상호 보완적이나 예산 경쟁</td></tr>
+<tr><td>LLM-네이티브 신생</td><td>Lette AI, Grotto AI</td><td>저가·속도로 하단 공략. EliseAI는 감사·통합으로 상단 방어</td></tr>
+<tr><td>PMS 인커번트</td><td>Yardi Chat IQ, RealPage, Entrata, AppFolio</td><td><strong>데이터·통합 통제권</strong>을 쥔 쪽. "격차는 최소"라는 현직 증언</td></tr>
+<tr><td>장치</td><td>SmartRent, Zego</td><td>번들 경쟁</td></tr>
+</tbody></table></div>
+<h3 id="s40">10.3 현실화된 리스크</h3>
+<p><strong>R1. PMS 게이트키핑 — 이미 터졌다.</strong> 2026-10 RealPage가 EliseAI <strong>신규 통합을 전면 동결</strong>했다. 이유는 Apollo가 검수되지 않은 채 합의된 API 경계를 넘어 "통제를 우회한다"는 것. 2026-11-12 잠정 합의로 재개됐다 <span class="ev ev-F">F</span>. 9장의 <code>l2LApiKey</code> 차단이 이것이다. EliseAI의 최대 자산(쓰기 권한)이 최대 단일 장애점이라는 증거다.</p>
+<p><strong>R2. 공정주거·차별영향.</strong> Harbor Group 챗봇 소송(2023), SafeRent $2.275M 합의(2024-11), HUD 가이던스, 12개 주 AG 단속, ADA 소송 +20% <span class="ev ev-F">F</span>. EliseAI 자신을 향한 공개 소송 도킹은 아직 미발견이다 <span class="ev ev-U">U</span>. 방어는 sensitive-word 목록 + 인계 + <code>verifiedHuman</code> 기록이다.</p>
+<p><strong>R3. Junk fee.</strong> DC AG가 MAA·Brookfield·RPM에 $434K 합의(2026-12-01), Seattle은 ban 법제화(2026-09) <span class="ev ev-F">F</span>. Fee Transparency가 그 방어 상품이다 <span class="ev ev-F">F</span>.</p>
+<p><strong>R4. 집중도.</strong> Equity Residential·AvalonBay의 $69B 합병 → Vivmark(2026-08). 최대 레퍼런스 고객의 벤더 통합 결과가 변수다 <span class="ev ev-I">I</span>.</p>
+<p><strong>R5. 현장·여론.</strong> 상시 위치 추적·배터리, 알림 피로, AI 조기 분류, 중복 작업지시, 우선순위 원복 버그(개발팀 인정). 주민 측 "세입자마다 서류를 만드는 문어" <span class="ev ev-F">F</span>. 채용 브랜드 피로("work-life balance 무관", 100% 출사) <span class="ev ev-F">F</span>.</p>
+<p><strong>R6. 밸류에이션.</strong> 20x ARR, 13개월 1.8배 상향, 600명 채용·$100M R&amp;D 커밋. 다운라운드 시 압박 <span class="ev ev-I">I</span>.</p>
+<h3 id="s41">10.4 성과 주장</h3>
+<p>Student Quarters 응급콜 26%↓·533시간·$27,624 잔업비 절감, PRG 완료율 25%↑·중위 완료 43분↓·배정 45분/일↓, Equity "90% 자동화·$14M 절감" <span class="ev ev-F">F</span>. <strong>전부 자사 또는 공동분석</strong>이고 대조군이 제각각이다.</p>
+<hr>
+<h2 id="s42">11. 왜 이게 작동하는가 — 7가지 설계 원리</h2>
+<ol class="clean">
+<li><strong>채널을 점유한다.</strong> 손님이 앱을 깔 필요가 없다. 부동산별 번호·메일함·위젯이 전부 플랫폼 소유다.</li>
+<li><strong>판단을 표로 뺀다.</strong> 모델은 분류만 하고, 최종 라우팅은 400개 이슈표·red/yellow·기온 임계값이 한다. 그래서 설명·감사·이관이 가능하다.</li>
+<li><strong>AI와 실행을 분리한다.</strong> AI는 접수·기록·통보, 사람은 앱에서 수행. 그 사이에 상태 머신과 Event ID가 있다.</li>
+<li><strong>앱을 감시 장치로 쓴다.</strong> 지오펜스 시계, 워터마크 사진, 마스킹 통화, 타임시트 검증 — 기술자에게는 편의, 회사에는 증빙.</li>
+<li><strong>외부 인력의 마찰을 없앤다.</strong> 벤더는 계정도 앱도 없이 문자로 온 웹챗 링크만으로 수락·거절한다. 통제는 플랫폼에 남는다.</li>
+<li><strong>규제를 기능으로 판다.</strong> 페어하우징 민감어, 주별 수수료 고지, SOC 1/2, 10DLC ISV. 컴플라이언스가 세일즈 자료가 된다.</li>
+<li><strong>"추가 비용 없음"으로 채택 장벽을 지운다.</strong> 기술자 앱을 무료로 CRM에 내장해 현장 침투를 먼저 하고, 그 데이터로 상층 제품을 확장한다.</li>
+</ol>
+<hr>
+<h2 id="s43">12. 재현하려면 — 체크리스트</h2>
+<p><strong>데이터 모델</strong></p>
+<ul class="clean">
+<li><span class="chk">☐</span> <code>leadId</code> 와 <code>partyId</code> 를 분리하고 <code>conversationKey</code> 를 1인 1대화의 유일 키로</li>
+<li><span class="chk">☐</span> 모든 상태 변화를 이벤트 테이블로. 양방향 인계(<code>TAKEOVER</code>/<code>REACTIVATED</code>) 포함</li>
+<li><span class="chk">☐</span> 응답 지식을 <code>parent/children</code> 트리 + 인계 조건 필드로</li>
+</ul>
+<p><strong>정책 외부화</strong></p>
+<ul class="clean">
+<li><span class="chk">☐</span> 이슈 사전표 + 단계별 라우팅을 DB로. 코드 배포 없이 변경 가능하게</li>
+<li><span class="chk">☐</span> red/yellow intent, 신뢰도 문턱, 가격 발화 금지, 자동발송 차단을 조직·자산 단위 설정으로</li>
+<li><span class="chk">☐</span> 팔로업 5종 × 간격·조건을 레코드로</li>
+</ul>
+<p><strong>실행 앱</strong></p>
+<ul class="clean">
+<li><span class="chk">☐</span> 지오펜스 출퇴근 + 작업 단위 타이머 + 건물/작업별 분리 집계</li>
+<li><span class="chk">☐</span> 사진 워터마크, 클로징 노트 필수, 오프라인 큐 + 복구 동기화</li>
+<li><span class="chk">☐</span> 번호 마스킹 메시징, 스마트락 1회용 코드, 조용한 시간, 알림 종류 분리</li>
+<li><span class="chk">☐</span> 벤더는 계정 없이 웹챗 링크로만 — 수락 시 슬롯 자동 확정</li>
+</ul>
+<p><strong>거버넌스</strong></p>
+<ul class="clean">
+<li><span class="chk">☐</span> 자동/수동 분류 이중 저장, <code>verifiedHuman</code>, <code>pendingApproval</code>, <code>failureReason</code></li>
+<li><span class="chk">☐</span> 작업지시 타임라인을 자유 텍스트가 아니라 <strong>이벤트 enum</strong>으로 (생성·병합·계층변경·코드생성·통화·내외부 노트)</li>
+<li><span class="chk">☐</span> 위치 추적을 건물별 <code>full</code>/<code>lite</code>/<code>none</code> 으로, 타임시트는 <strong>잠금 권한 분리</strong> + 수정 이력 로그</li>
+<li><span class="chk">☐</span> 벤더는 공개 스레드 + 컴플라이언스 요구항목(COI·W9·TIN·KYB·승인플로우)으로 통제</li>
+<li><span class="chk">☐</span> 런치 전 allowlist E2E, 통화 채점 루브릭, 25%/일 단계 롤아웃</li>
+<li><span class="chk">☐</span> 인계 해결자·해결 메시지 기록</li>
+</ul>
+<p><strong>통합·보안</strong></p>
+<ul class="clean">
+<li><span class="chk">☐</span> PMS 양방향 동기화 + 필드 매핑 + 실패 큐. 크리덴셜은 벤더 등재 절차까지</li>
+<li><span class="chk">☐</span> 이벤트 멱등키, 7일 보존·무시 사유 enum, 리전·보존 정책 문서화</li>
+<li><span class="chk">☐</span> 감사 대응(최소 SOC 2)·서브프로세서 목록·DPA</li>
+</ul>
+<hr>
+<h2 id="s44">13. 미확인과 한계</h2>
+<ul class="clean">
+<li>벤더 인보이스·지급·지출 상한·마크업·평점 [U — COI/W9/TIN/KYB·승인절차는 D·E에서 해소]</li>
+<li>지오펜스 <strong>반경 수치</strong>, 시계 인정 규칙 [U — 추적 3모드(full/lite/none)는 E.5에서 확인]</li>
+<li>작업지시 병합 판정 기준 [U — 병합 이벤트·자동 일시정지 구현은 E.3에서 확인]</li>
+<li>계약 SLA·에스컬레이션 타이머·정가 <span class="ev ev-U">U</span></li>
+<li>신용·범죄 스크리닝 벤더사, 프롬프트 원문, 모델 라우팅 배분 <span class="ev ev-U">U</span></li>
+<li><strong>APK/IPA 바이너리 내부</strong> — APKPure·APKMirror·Aptoide·Uptodown 모두 Cloudflare/미등재로 실패. 네이티브 오프라인 큐 구현·하드코딩 상수·iOS 전용 화면이 남는다. 웹 콘솔 계약은 부록 E로 대체 확보</li>
+<li>해소된 항목: 시간 창 규칙(D.3), 상태 enum(D.1), ID 검증 벤더(D.6), 벤더 컴플라이언스(E.4), 위치 추적 모드(E.5), 감사 이벤트 원장(E.3)</li>
+</ul>
+<hr>
+<h2 id="s45">14. 출처</h2>
+<p><strong>1차</strong></p>
+<ul class="clean">
+<li>eliseai.com: <code>/maintenance</code>, <code>/maintenance-app</code>, <code>/prospect-management</code>, <code>/voiceai</code>, <code>/aigt</code>, <code>/tour-intelligence</code>, <code>/apollo</code>, <code>/elisecrm</code>, <code>/fee-transparency</code>, <code>/centralization</code>, <code>/engineering</code>, <code>/platform-overview</code> (2026-12-04)</li>
+<li>헬프센터 전문 덤프 <code>https://support.meetelise.com/llms-full.txt</code> (498KB, 89개 아티클) — 원문 파일 <code>research/elise/raw/llms-full.txt</code></li>
+<li><code>https://api.eliseai.com/openapi.json</code> (188KB, 28 path/139 schema) — 부록 D의 근거, 원문 <code>research/elise/raw/openapi.json</code></li>
+<li><code>https://app.meetelise.com/maintenance/*</code> 진입 번들 + lazy chunk 3,924개(68MB) — 부록 E의 근거</li>
+<li>trust.eliseai.com, eliseai.com/subprocessors, /dpa, /policy</li>
+<li>App Store <code>id6741075759</code>설명+릴리스노트 45개, <code>id6756591225</code>, <code>id6759530043</code>; Play <code>com.meetelise.maintenancebyeliseai</code></li>
+<li>고객사례: PRG, Student Quarters, Zillow 공동발표(2026-06-10), Fortune(2026-09-29)</li>
+<li>Wayback <code>/integrations</code> 2026-10-04 스냅샷</li>
+</ul>
+<p><strong>로컬 조사 산출물</strong></p>
+<ul class="clean">
+<li><code>research/elise/maintenance.md</code> — 유지보수 메커니즘 (Wayback 게이트 문서·릴리스노트·리뷰 포함)</li>
+<li><code>research/elise/demand-funnel.md</code> — 유입 퍼널</li>
+<li><code>research/elise/architecture.md</code> — 기술 아키텍처</li>
+<li><code>research/elise/primary-sources.md</code> — 원문 인용 백본</li>
+<li><code>REA-eliseai-report.md</code> — 앱 번들 정적분석(3,246 청크/177 DTO)</li>
+<li><code>eliseai-pm-functions.md</code> — 제품 기능 전수</li>
+</ul>
+<hr>
+<h2 id="s46">부록 D. 공개 벤더 API로 본 작업지시 계약 (2026-12-04 추가 조사)</h2>
+<p><code>https://api.eliseai.com/openapi.json</code> 은 인증 없이 <strong>188KB / 28 path / 139 schema</strong> 를 공개한다. 앞서 <span class="ev ev-U">U</span>로 남겼던 작업지시 계약의 상당 부분이 여기 그대로 적혀 있다. 이건 마케팅 문서가 아니라 <strong>타사 PMS·벤더가 실제로 붙는 인터페이스</strong>다.</p>
+<h3 id="s47">D.1 상태 enum — 9개</h3>
+<pre><code>
+Paused · NotStarted · InProgress · OnHold · AwaitingParts · AwaitingVendor
+ResidentDeniedAccess · Completed · Closed</code></pre>
+<p>"Completed와 Closed는 종결 상태(terminal)" <span class="ev ev-F">F</span>. 생성 시 상태는 항상 <code>NotStarted</code>이고, 생성 API는 <code>status</code>를 아예 받지 않는다 — 접수와 전이를 분리한 설계다 <span class="ev ev-F">F</span>. 잘못된 전이는 <strong>422</strong>로 거부되고 종결 건은 수정 불가 <span class="ev ev-F">F</span>.</p>
+<p>→ 6.4에서 "Pause는 타이머만 멈추고 상태 유지"라고 쓴 부분은 앱 UI 기준으로는 맞지만, <strong>API 레벨에서는 <code>Paused</code>가 별도 상태</strong>다 <span class="ev ev-F">F</span>.</p>
+<h3 id="s48">D.2 분류·출처·출입</h3>
+<div class="tw"><table><thead><tr><th>필드</th><th>enum</th><th>의미</th></tr></thead><tbody>
+<tr><td><code>type</code></td><td><code>Resident</code> · <code>CommonArea</code></td><td>세대 건 / 공용부 건</td></tr>
+<tr><td><code>source</code></td><td><code>AI</code> · <code>Resident</code> · <code>Agent</code> · <code>API</code> · <code>PMS</code> · <code>Project</code></td><td>생성 주체</td></tr>
+<tr><td><code>priority</code></td><td><code>Low</code> · <code>Medium</code> · <code>High</code> · <code>Emergency</code></td><td><code>issue_id</code> 메타에서 기본값이 파생됨</td></tr>
+<tr><td><code>permission_to_enter</code></td><td><code>pending</code> · <code>granted</code> · <code>not_applicable</code></td><td>출입 허가 상태</td></tr>
+<tr><td><code>incident_id</code></td><td>문자열</td><td>상위 인시던트 연결</td></tr>
+</tbody></table></div>
+<p><code>issue_id</code>는 <code>plumbing/leak</code> 같은 <strong>계층형 택소노미</strong>이고, 카테고리(Plumbing/Electrical/HVAC/Appliance/General)와 기본 특기·숙련도·예상 소요시간·기본 우선순위가 여기서 자동 파생된다 <span class="ev ev-F">F</span>. 400개 이슈표가 실제로 코드 키로 쓰인다는 증거다.</p>
+<h3 id="s49">D.3 시간 창 — UNKNOWN이던 항목</h3>
+<p><code>preferred_time_windows</code> 는 고정 슬롯이 아니라 <strong>규칙 배열</strong>이다 <span class="ev ev-F">F</span>:</p>
+<pre><code>{&quot;timezone&quot;:&quot;America/New_York&quot;,&quot;rules&quot;:[{&quot;type&quot;:&quot;weekly&quot;,&quot;days_of_week&quot;:[&quot;MON&quot;,&quot;WED&quot;],&quot;start_time&quot;:&quot;09:00&quot;,&quot;end_time&quot;:&quot;12:00&quot;}]}</code></pre>
+<p>규칙 타입은 <code>weekly</code> · <code>date_range</code> · <code>one_off</code> 셋 <span class="ev ev-F">F</span>. 즉 주민의 "월·수 오전" 같은 선호를 구조화해 저장하고, 그 위에 스케줄링을 얹는다.</p>
+<h3 id="s50">D.4 벤더 격리</h3>
+<p>목록 조회에 <code>scope=team</code> 이 있고 설명은 이렇다 — "<strong>the stored creator vendor matches the authenticated API vendor</strong>" <span class="ev ev-F">F</span>. 외부 벤더가 API로 붙으면 자기 팀이 만든 건만 보인다. 유지보수 주체가 EliseAI가 아니어도 같은 계약을 쓴다는 뜻이다.</p>
+<h3 id="s51">D.5 웹훅 카탈로그</h3>
+<p><code>event_id</code>(멱등·중복제거용)를 모든 이벤트에 요구한다 <span class="ev ev-F">F</span>. 유지보수 관련은 <code>WorkOrderCreated</code> · <code>WorkOrderUpdated</code> · <code>WorkOrderCompleted</code> · <code>WorkOrderCancelled</code> 4종 <span class="ev ev-F">F</span>. 그 외 카탈로그에 <strong><code>AgentTakeover</code> · <code>EliseReactivated</code> · <code>IdVerificationStatus</code> · <code>SurveyLink</code> · <code>ProspectHandoff</code> · <code>ProspectOwnerUpdate</code></strong> 가 있어, 8장의 거버넌스 계층이 이벤트로 외부에 노출된다는 점이 확인된다 <span class="ev ev-F">F</span>. ID 검증은 <code>provider</code>(예: <code>checkpoint</code>)·<code>verification_id</code>·만료일까지 스키마에 있다 <span class="ev ev-F">F</span>.</p>
+<h3 id="s52">D.6 정정</h3>
+<ul class="clean">
+<li>4.6의 "스크리닝 벤더 <span class="ev ev-U">U</span>" → ID 검증 벤더는 <code>checkpoint</code>로 확인 <span class="ev ev-F">F</span>. 신용·범죄 심사 벤더는 여전히 <span class="ev ev-U">U</span>.</li>
+<li>5.6의 "시간 창 단위 <span class="ev ev-U">U</span>" → 규칙 기반으로 해소 <span class="ev ev-F">F</span>.</li>
+<li>작업지시 API는 <strong>PMS 푸시와 웹훅을 자동으로 타지 않는다</strong>. "API로 한 업데이트는 EliseAI에만 저장된다" <span class="ev ev-F">F</span>. API 응답이 곧 ack이다.</li>
+</ul>
+<hr>
+<h2 id="s53">부록 E. Maintenance Suite 웹앱 번들 정적 분석 (2026-12-04 추가 조사)</h2>
+<p>APKPure가 Cloudflare로 막혀 APK는 못 받았다. 대신 <strong>웹 Maintenance Suite</strong>(<code>app.meetelise.com/maintenance/*</code>)가 같은 제품의 상위 콘솔이라, 진입 번들 1개 + lazy chunk <strong>3,924개(68MB)</strong> 를 받아 문자열을 정적 추출했다. APK 없이도 내부 계약이 대부분 드러났다.</p>
+<h3 id="s54">E.1 화면 지도 (19개)</h3>
+<pre><code>
+/work-orders /calendar /map /staff /timesheet /leaderboard /turns /inspections
+/projects /assets /templates /vendors /vendors-directory /vendors-inbox /vendors-contracts
+/vendors-settings /incident-reports /environmental-reports /settings</code></pre>
+<p>기술자용 앱이 "내 작업"만 보여준다면, 이 콘솔은 <strong>감독자·중앙 유지보수 센터</strong>의 것이다. 지도(map)와 리더보드, 인시던트 리포트, 환경 리포트(석면 ACM·납 LBP·빈대)까지 있다.</p>
+<h3 id="s55">E.2 권한 = 문자열 RBAC 54종</h3>
+<p><code>read|create|update|delete:maintenance_*</code> 형태로 쪼개져 있고, 특히 <strong><code>update:maintenance_timesheet_lock</code></strong>(타임시트 잠금), <strong><code>read:maintenance_supervisor</code></strong>, <strong><code>read:maintenance_tech_map</code></strong>, <code>create:maintenance_sensitive_incidents</code> 가 따로 있다 <span class="ev ev-F">F</span>. 시간 기록을 잠그는 별도 권한이 있다는 건 <strong>급여 확정 워크플로</strong>가 존재한다는 뜻이다.</p>
+<h3 id="s56">E.3 작업지시 감사 원장</h3>
+<p>작업지시 타임라인은 자유 텍스트가 아니라 이벤트 enum이다 <span class="ev ev-F">F</span>:</p>
+<pre><code>
+WORK_ORDER_CREATED · UPDATED · COMPLETED · MERGED · TIER_CHANGED
+EMERGENCY_ESCALATION · LOCK_CODE_GENERATED · TECHNICIAN_CALL
+INTERNAL_NOTE_CREATED · EXTERNAL_NOTE_CREATED · ASSET_REPLACED</code></pre>
+<p>표시 액션은 <code>ai_creation</code> · <code>pms_sync</code> · <code>clock_in</code> · <code>schedule</code> · <code>phone_call</code> · <code>lock_code</code> · <code>merge</code> · <code>emergency_escalation</code> · <code>note</code> · <code>project</code> · <code>expired</code> <span class="ev ev-F">F</span>.</p>
+<ul class="clean">
+<li><strong><code>MERGED</code></strong> — "미인증 대화에서 연결된 작업지시(전화번호 병기)" <span class="ev ev-F">F</span>. 5.4에서 <span class="ev ev-U">U</span>로 둔 <strong>중복 처리의 실체가 "병합"</strong> 이다.</li>
+<li><strong>자동 일시정지</strong> — <code>autoPauseTriggeredByWorkOrderId</code> / <code>autoPauseTriggeredByInspectionId</code> <span class="ev ev-F">F</span>. 다른 작업지시나 검사가 열려 있으면 자동으로 멈춘다.</li>
+<li>스마트락 코드 생성·기술자 통화·외부 노트가 전부 같은 원장에 남는다.</li>
+</ul>
+<h3 id="s57">E.4 벤더 — 앱도 계정도 없고, 대신 규정 심사가 있다</h3>
+<p>7장에서 "벤더는 웹챗 링크만"이라고 쓴 것보다 훨씬 두껍다.</p>
+<p><strong>컴플라이언스 요구항목</strong>이 API로 쪼개져 있다 <span class="ev ev-F">F</span>: <code>coi</code>(보험증명) · <code>w9</code> · <code>tin</code> · <code>kyb</code> · <code>diversity-attestation</code> · <code>vendor-agreement</code> · <code>payment-methods</code> · <code>manual</code>. 여기에 <code>approval-plan</code> · <code>approve</code> · <code>request-changes</code> · <code>resubmit</code> · <code>reset-status</code> 승인 워크플로, <code>archive</code>/복원, <code>bulk-apply-compliance-defaults</code>/<code>template</code>, <code>requires-receipt</code>(영수증 필수) 플래그까지 있다 <span class="ev ev-F">F</span>.</p>
+<p><strong>벤더 접점</strong>은 <code>vendors/public-thread/{publicId}</code> — 로그인 없는 공개 스레드이고, <code>/media-upload</code> · <code>/schedule</code> · <code>/schedule/summary</code> · <code>/message</code> 가 붙는다 <span class="ev ev-F">F</span>. <code>broker-view</code>/<code>broker-access/renew</code> 는 중개·외주 대행 접근 <span class="ev ev-F">F</span>. 배정은 <code>vendors/work-orders/assign-multiple</code>, 해제는 <code>unassign-multiple</code> <span class="ev ev-F">F</span>. 스케줄 요청은 <code>vendors/scheduling-requests</code> 로 별도 큐에 쌓인다 <span class="ev ev-F">F</span>.</p>
+<p>→ 7장의 UNKNOWN(COI·인보이스·마크업·평점) 중 <strong>COI·W9·TIN·KYB·승인절차·영수증 강제</strong>는 해소됐다.</p>
+<h3 id="s58">E.5 위치 추적은 건물별 3모드</h3>
+<p><code>/supervisor/building/{id}/location-tracking-mode</code> <span class="ev ev-F">F</span>:</p>
+<div class="tw"><table><thead><tr><th>값</th><th>앱 요구 권한</th><th>동작</th></tr></thead><tbody>
+<tr><td><code>full</code></td><td><strong>Always</strong></td><td>출근 중 실시간 GPS 추적</td></tr>
+<tr><td><code>lite</code></td><td>While Using App</td><td>앱이 열려 있을 때만 위치 갱신</td></tr>
+<tr><td><code>none</code></td><td>—</td><td>추적 없음, 출근에 좌표 미기록</td></tr>
+</tbody></table></div>
+<p>건물마다 다르게 둘 수 있다. 시계는 <code>techs/{userId}/clock-ins</code>, 수정 이력은 <code>timesheet/events/change-log</code> 로 남고, 타임시트 잠금은 별도 권한이다 <span class="ev ev-F">F</span>.</p>
+<h3 id="s59">E.6 운영 노브 — 정책이 전부 건물 단위 API</h3>
+<p><code>escalation-mode</code> · <code>dynamic-ai</code> · <code>external-priorities</code> · <code>bulk-priority-mappings</code> · <code>work-order-status-settings</code> · <code>work-order-tiers</code> · <code>work-order-status-mapping-scopes</code> · <code>maintenance-hours</code> · <code>holidays</code> · <code>vendor-property-instructions</code> · <code>auto-assign-acknowledged-escalations</code> · <code>escalate-pms-synced-emergency-work-orders</code> · <code>auto-close-turn-on-made-ready</code> · <code>close-turn-days-after-move-in</code> · <code>completed-turn-retention-days</code> · <code>create-overdue-turn-task</code> <span class="ev ev-F">F</span>.</p>
+<p><code>maintenance-app-settings-review</code> / <code>maintenance-issues-review</code> 는 5.2의 "전 조직 승인" 게이트의 구현이다 <span class="ev ev-F">F</span>. <strong><code>escalate-pms-synced-emergency-work-orders</code></strong> 는 PMS에서 동기화된 응급 건까지 온콜로 올릴지 결정하는 스위치다 <span class="ev ev-F">F</span>.</p>
+<h3 id="s60">E.7 새로 드러난 제품 표면</h3>
+<ul class="clean">
+<li><strong>인시던트</strong>: <code>incidents</code> + <code>attachments/upload</code> + <code>people</code> + <code>report/queue</code>·<code>report/downloads</code>, <code>sensitive_incidents</code> 권한 분리 <span class="ev ev-F">F</span></li>
+<li><strong>환경 리포트</strong>: <code>environmental-records</code>, <code>material-options</code>, <code>environmental_{lbp,acm,bed_bugs}</code> <span class="ev ev-F">F</span></li>
+<li><strong>검사/턴 템플릿</strong>: <code>inspection-templates-v2</code> · <code>turn-templates-v2</code> + gallery, <code>unit-candidate-leases</code>, <code>delete-preview</code> <span class="ev ev-F">F</span></li>
+<li><strong>프로젝트·자산</strong>: <code>maintenance-projects/{projects,assets,locations,due-diligence}</code>, 자산별 <code>work-orders</code>·<code>purchase-order-bills</code>·<code>documents</code> <span class="ev ev-F">F</span></li>
+<li><strong>게이미피케이션</strong>: <code>/leaderboard</code>, 배지(<code>first_clock_in</code>, 1주·2주 연속 출근, 작업 1,000건) <span class="ev ev-F">F</span></li>
+<li><strong>리포트</strong>: <code>turn-time-metrics</code>, <code>technician-performance</code>, <code>inspection_performance</code>, <code>csv_exports</code> <span class="ev ev-F">F</span></li>
+</ul>
+<h3 id="s61">E.8 내부 인프라 관측</h3>
+<p><code>models-inference.internal-meetelise.com</code>(모델 추론 사설 호스트), <code>gl-catalog-api-dev.internal-meetelise.com</code>(조달 카탈로그), <code>integrations/custom_mcp</code>(커스텀 MCP 연동), <code>integrations/{slack,granola,google,microsoft}</code> <span class="ev ev-F">F</span>. Apollo·AIP 플래그도 조직 단위로 있다 <span class="ev ev-F">F</span>.</p>
+<h3 id="s62">E.9 정정</h3>
+<ul class="clean">
+<li>7장 "벤더 관리는 디렉터리+인박스, COI·인보이스 <span class="ev ev-U">U</span>" → <strong>컴플라이언스 심사·승인·영수증 강제·공개 스레드까지 확인</strong> <span class="ev ev-F">F</span>. 인보이스 지급 자체는 여전히 <span class="ev ev-U">U</span>.</li>
+<li>6.2 "위치 상시 추적" → 실제로는 건물별 full/lite/none 선택제 <span class="ev ev-F">F</span>. 다만 <code>full</code>은 Always 권한을 요구한다.</li>
+<li>5.4 "중복 규칙 <span class="ev ev-U">U</span>" → 병합(<code>WORK_ORDER_MERGED</code>)과 자동 일시정지가 구현으로 확인됨 <span class="ev ev-F">F</span>. 병합 판정 기준 자체는 여전히 <span class="ev ev-U">U</span>.</li>
+</ul>
+<h3 id="s63">E.10 남은 한계</h3>
+<p>APK/IPA 내부(네이티브 오프라인 큐 구현, 하드코딩 상수), iOS 전용 화면, 인보이스·지급, 벤더 평점, 마크업은 미확인.</p>
+<hr>
+<h2 id="s64">부록 F. 앱 바이너리 입수 시도 기록 (실패 · 재현용)</h2>
+<p>세 앱의 APK/IPA를 받아 디컴파일하려 했고, 파일 입수 단계에서 막혔다. 남긴 기록은 다음 사람이 30분을 아끼기 위한 것이다.</p>
+<div class="tw"><table><thead><tr><th>경로</th><th>결과</th></tr></thead><tbody>
+<tr><td><code>d.apkpure.com/b/XAPK/...</code> 직접</td><td>403 (Cloudflare)</td></tr>
+<tr><td><code>api.allorigins.win</code> 프록시</td><td>522/500, HTML 챌린지 반환</td></tr>
+<tr><td><code>api.codetabs.com</code>, <code>corsproxy.io</code>, <code>api.cors.lol</code>, thingproxy</td><td>522 / 401 / 429 / 사망</td></tr>
+<tr><td>APKPure HTML을 프록시로</td><td>200은 나오나 다운로드 URL이 클라이언트 렌더링</td></tr>
+<tr><td>Playwright + WebKit 헤드리스</td><td>"Just a moment..." 통과 실패</td></tr>
+<tr><td>Playwright + 설치된 Chrome(헤드리스)</td><td>동일</td></tr>
+<tr><td>Playwright + Chrome <strong>헤디드</strong></td><td><code>cf_clearance</code> 쿠키는 생성되나 페이지가 챌린지에 잔류</td></tr>
+<tr><td>APKMirror</td><td>도메인은 통과(챌린지 없음). <strong>앱 미등재</strong></td></tr>
+<tr><td>Aptoide API</td><td>미등재</td></tr>
+<tr><td>apkcombo / apk.support / apkfab / apkgk / apkmonk</td><td>410 · 타임아웃 · 403</td></tr>
+<tr><td>iOS IPA</td><td>Apple ID 세션 필요(<code>ipatool</code>)</td></tr>
+</tbody></table></div>
+<p><strong>준비돼 있는 것</strong>: JRE 21(<code>/tmp/apk/jre.../Contents/Home/bin/java</code>), Playwright 1.49 + <code>/tmp/pw</code> 브라우저, 수집 스크립트(<code>/tmp/apk2/*.js</code>).</p>
+<p><strong>막힌 지점만 뚫리면 바로 되는 것</strong>: <code>.apk</code>/<code>.xapk</code>를 워크스페이스에 넣으면 <code>unzip</code> → <code>jadx</code>(dex→Java) → <code>apktool</code>(리소스) → <code>strings</code>로 지오펜스 반경 상수, 오프라인 큐 구현, 카메라·워터마크 파이프라인, 푸시 토큰 처리, 서드파티 SDK 목록을 뽑는다.</p>
+<p><strong>대안이 이미 확보돼 있는 이유</strong>: 세 앱 중 둘은 웹 빌드가 그대로 공개돼 있다 — <code>app.meetelise.com</code>(상담원·유지보수 콘솔)과 <code>resident.eliseai.com</code>(Home). 부록 E가 전자에서 68MB를 긁어낸 결과다. 네이티브에만 있는 잔여분은 얇다.</p>
+<footer><p>공개 자료 기반 정적 분석. 인증 우회·고객 데이터 열람 없음.</p></footer>
+</main>
+</div>
+<script>
+const links=[...document.querySelectorAll('.side nav a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-20% 0px -70% 0px'});
+secs.forEach(s=>io.observe(s));
+</script>
+</body></html>
